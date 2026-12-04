@@ -351,6 +351,10 @@ class AlphaRemoteService : CompanionDeviceService() {
         exposureTimeout = null
         if (pendingActionSteps.isNotEmpty()) {
             pendingActionSteps.clear()
+            // Commands of the cancelled sequence that are still waiting in the BLE queue (like
+            // the remaining focus pulses of a step) would otherwise delay the cancellation. Any
+            // release dropped here is replaced by the releases below.
+            cameraBLE?.dropPendingWrites()
             for (button in ButtonCode.entries) {
                 cameraBLE?.executeCameraActionStep(CAButton(false, button))
             }

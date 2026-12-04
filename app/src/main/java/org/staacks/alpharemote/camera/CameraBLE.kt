@@ -278,6 +278,19 @@ class CameraBLE(val scope: CoroutineScope, context: Context, val address: String
         dropped.forEach { (it as? CameraBLEWrite)?.completeCallback?.invoke(-1) }
     }
 
+    fun dropPendingWrites() {
+        // Drops writes that have not been sent yet, for example the remaining focus pulses of an
+        // aborted sequence. The write in flight is kept, as the GATT stack does not accept another
+        // write before it has been acknowledged. Dropped writes are reported as failed.
+        val dropped = mutableListOf<CameraBLEWrite>()
+        synchronized(this) {
+            operationQueue.removeIf { op ->
+                (op is CameraBLEWrite).also { if (it) dropped.add(op as CameraBLEWrite) }
+            }
+        }
+        dropped.forEach { it.completeCallback?.invoke(-1) }
+    }
+
     @OptIn(ExperimentalStdlibApi::class)
     @Synchronized
     fun executeNextOperation() {
