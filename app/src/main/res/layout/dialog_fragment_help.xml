@@ -44,6 +44,15 @@
                 android:text="@{viewModel.textId}"
                 />
 
+            <Button
+                android:id="@+id/help_link"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/baseline_forum_24"
+                android:visibility="gone"
+                />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

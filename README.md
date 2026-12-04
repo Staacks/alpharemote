@@ -120,6 +120,8 @@ Please let me know if your camera works if it has not yet been confirmed here.
 
   With MF Assist turned off, the focus moves at a steady rate for as long as the focus button is held (the "speed" of the button press makes no difference on the cameras tested so far). The focus drive duration of focus bracketing therefore translates into the size of each step. Since this step grows with the focus distance in a similar way as the depth of field does, a duration that works well at one distance should also work at other distances. Start with a short duration and increase it until the in-focus areas of consecutive pictures just overlap.
 
+  If the duration does not give consistent steps on your camera, switch focus bracketing to **Pulses**. Instead of holding the focus button, the app then sends a number of very short presses per step. The help button next to the focus bracketing options explains both modes and suggests starting values. Since I could only test this on very few cameras, please share how it works with your camera and lens in [discussion #34](https://github.com/Staacks/alpharemote/discussions/34).
+
   Auto Review is not a problem as the app dismisses the review before moving the focus. If you want to know more, see the [measurements in issue #33](https://github.com/Staacks/alpharemote/issues/33).
 </details>
 

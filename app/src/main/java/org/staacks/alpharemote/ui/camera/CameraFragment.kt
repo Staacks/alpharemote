@@ -70,6 +70,13 @@ class CameraFragment : Fragment() {
                                     R.string.help_camera_remote_title,
                                     R.string.help_camera_remote_text
                                 ).show(childFragmentManager, null)
+                            CameraViewModel.GenericCameraUIActionType.HELP_FOCUS_BRACKETING ->
+                                HelpDialogFragment().setContent(
+                                    R.string.help_focus_bracketing_title,
+                                    R.string.help_focus_bracketing_text,
+                                    R.string.help_focus_bracketing_feedback_label,
+                                    R.string.help_focus_bracketing_feedback_url
+                                ).show(childFragmentManager, null)
                             CameraViewModel.GenericCameraUIActionType.START_ADVANCED_SEQUENCE -> startAdvancedSequence()
                         }
                     }
@@ -283,7 +290,10 @@ class CameraFragment : Fragment() {
             val bulbDuration = if (vm.bulbToggle.get() == true) {vm.bulbDuration.get() ?: 0.0} else {0.0}
             val intervalCount = if (vm.intervalToggle.get() == true) {vm.intervalCount.get() ?: 1} else {1}
             val intervalDuration = if (vm.intervalToggle.get() == true) {vm.intervalDuration.get() ?: 0.0} else {0.0}
-            val focusBracketingAmount = if (vm.focusBracketingToggle.get() == true) {vm.focusBracketingAmount.get() ?: 0.0} else {0.0}
+            val focusBracketingEnabled = vm.focusBracketingToggle.get() == true
+            val focusBracketingPulseMode = vm.focusBracketingPulseMode.get() == true
+            val focusBracketingAmount = if (focusBracketingEnabled && !focusBracketingPulseMode) {vm.focusBracketingAmount.get() ?: 0.0} else {0.0}
+            val focusBracketingPulses = if (focusBracketingEnabled && focusBracketingPulseMode) {vm.focusBracketingPulses.get() ?: 0} else {0}
 
             val intent = Intent(context, AlphaRemoteService::class.java).apply {
                 action = AlphaRemoteService.ADVANCED_SEQUENCE_INTENT_ACTION
@@ -291,6 +301,7 @@ class CameraFragment : Fragment() {
                 putExtra(AlphaRemoteService.ADVANCED_SEQUENCE_INTENT_INTERVAL_COUNT_EXTRA, intervalCount)
                 putExtra(AlphaRemoteService.ADVANCED_SEQUENCE_INTENT_INTERVAL_DURATION_EXTRA, intervalDuration.toFloat())
                 putExtra(AlphaRemoteService.ADVANCED_SEQUENCE_INTENT_FOCUS_BRACKETING_AMOUNT_EXTRA, focusBracketingAmount.toFloat())
+                putExtra(AlphaRemoteService.ADVANCED_SEQUENCE_INTENT_FOCUS_BRACKETING_PULSES_EXTRA, focusBracketingPulses)
             }
 
             context?.startService(intent)

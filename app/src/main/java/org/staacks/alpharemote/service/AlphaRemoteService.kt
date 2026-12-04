@@ -100,6 +100,9 @@ class AlphaRemoteService : CompanionDeviceService() {
         const val ADVANCED_SEQUENCE_INTENT_INTERVAL_DURATION_EXTRA = "interval"
         const val ADVANCED_SEQUENCE_INTENT_INTERVAL_COUNT_EXTRA = "count"
         const val ADVANCED_SEQUENCE_INTENT_FOCUS_BRACKETING_AMOUNT_EXTRA = "focus_step"
+        const val ADVANCED_SEQUENCE_INTENT_FOCUS_BRACKETING_PULSES_EXTRA = "focus_pulses"
+
+        private const val FOCUS_PULSE_REST = 0.1f
 
         private const val EXPOSURE_START_TIMEOUT = 5000L
 
@@ -266,6 +269,7 @@ class AlphaRemoteService : CompanionDeviceService() {
                 val intervalDuration = intent.getSerializableExtra(ADVANCED_SEQUENCE_INTENT_INTERVAL_DURATION_EXTRA) as Float
                 val intervalCount = intent.getSerializableExtra(ADVANCED_SEQUENCE_INTENT_INTERVAL_COUNT_EXTRA) as Int
                 val focusBracketingAmount = intent.getSerializableExtra(ADVANCED_SEQUENCE_INTENT_FOCUS_BRACKETING_AMOUNT_EXTRA) as Float
+                val focusBracketingPulses = intent.getIntExtra(ADVANCED_SEQUENCE_INTENT_FOCUS_BRACKETING_PULSES_EXTRA, 0)
 
                 val stepSequencePrepare: MutableList<CameraActionStep> = mutableListOf()
                 stepSequencePrepare += CAButton(pressed = true, ButtonCode.SHUTTER_HALF)
@@ -290,11 +294,24 @@ class AlphaRemoteService : CompanionDeviceService() {
                     )
                 }
 
-                val focusSequence = if (focusBracketingAmount > 0) {
-                    listOf(
-                        CAWaitFor(WaitTarget.SHUTTER, true), //Wait for the exposure to finish
-                        CAButton(pressed = true, ButtonCode.SHUTTER_HALF), //Dismiss immediate preview by half pressing shutter
-                        CAButton(pressed = false, ButtonCode.SHUTTER_HALF),
+                val focusSequenceStart = listOf(
+                    CAWaitFor(WaitTarget.SHUTTER, true), //Wait for the exposure to finish
+                    CAButton(pressed = true, ButtonCode.SHUTTER_HALF), //Dismiss immediate preview by half pressing shutter
+                    CAButton(pressed = false, ButtonCode.SHUTTER_HALF),
+                )
+                val focusSequence = if (focusBracketingPulses > 0) {
+                    //Alternative strategy: A number of short pulses, each as short as the BLE round trip allows
+                    focusSequenceStart + List(focusBracketingPulses) {
+                        listOf(
+                            CAJog(true, JogCode.FOCUS_FAR.maxStep, JogCode.FOCUS_FAR),
+                            CAJog(false, JogCode.FOCUS_FAR.maxStep, JogCode.FOCUS_FAR)
+                        )
+                    }.flatten() + listOf(
+                        //Short rest before the next picture. measuresHold makes it start once all pulses have been acknowledged
+                        CACountdown(getString(R.string.camera_advanced_focus_bracketing_timer_label), FOCUS_PULSE_REST, measuresHold = true)
+                    )
+                } else if (focusBracketingAmount > 0) {
+                    focusSequenceStart + listOf(
                         CAJog(true, JogCode.FOCUS_FAR.maxStep, JogCode.FOCUS_FAR),
                         CACountdown(getString(R.string.camera_advanced_focus_bracketing_timer_label), focusBracketingAmount, measuresHold = true),
                         CAJog(false, JogCode.FOCUS_FAR.maxStep, JogCode.FOCUS_FAR)

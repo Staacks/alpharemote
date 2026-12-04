@@ -15,10 +15,14 @@ class HelpDialogFragment : BottomSheetDialogFragment() {
     private val binding get() = _binding!!
     private var setupTitleId: Int? = null
     private var setupTextId: Int? = null
+    private var setupLinkLabelId: Int? = null
+    private var setupLinkUrlId: Int? = null
 
-    fun setContent(titleId: Int, textId: Int) = also {
+    fun setContent(titleId: Int, textId: Int, linkLabelId: Int? = null, linkUrlId: Int? = null) = also {
         setupTitleId = titleId
         setupTextId = textId
+        setupLinkLabelId = linkLabelId
+        setupLinkUrlId = linkUrlId
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -29,10 +33,21 @@ class HelpDialogFragment : BottomSheetDialogFragment() {
         setupTitleId?.let {
             helpViewModel.titleId = it
         }
+        if (setupLinkLabelId != null && setupLinkUrlId != null) {
+            helpViewModel.linkLabelId = setupLinkLabelId
+            helpViewModel.linkUrlId = setupLinkUrlId
+        }
 
         _binding = DialogFragmentHelpBinding.inflate(layoutInflater)
         binding.viewModel = helpViewModel
         binding.fragment = this
+        val linkLabelId = helpViewModel.linkLabelId
+        val linkUrlId = helpViewModel.linkUrlId
+        if (linkLabelId != null && linkUrlId != null) {
+            binding.helpLink.setText(linkLabelId)
+            binding.helpLink.setOnClickListener { openURL(getString(linkUrlId)) }
+            binding.helpLink.visibility = View.VISIBLE
+        }
         return binding.root
     }
 

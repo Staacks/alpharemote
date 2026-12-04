@@ -1,4 +1,5 @@
-- Focus Bracketing korrigiert: Die Dauer der Fokusänderung ist jetzt die tatsächliche Zeit, in der sich der Fokus bewegt. Vorher fraßen Bluetooth-Verzögerungen oft den Großteil davon, sodass kurze Zeiten kaum wirkten und Bilder ausfallen konnten.
-- Abläufe warten jetzt auf die tatsächliche Belichtung der Kamera.
-- Haltezeiten von Tasten zählen jetzt ab Empfang durch die Kamera.
-- Hinweis ergänzt, für Focus Bracketing die MF-Unterstützung auszuschalten.
+- Focus Bracketing korrigiert: Die Dauer ist jetzt die tatsächliche Zeit, in der sich der Fokus bewegt. Vorher fraßen Bluetooth-Verzögerungen oft den Großteil davon und Bilder konnten ausfallen.
+- Focus Bracketing kann den Fokus alternativ in kurzen Pulsen bewegen.
+- Neue Hilfe zu Focus Bracketing mit nötigen Einstellungen (MF-Unterstützung aus!) und Startwerten.
+- Abläufe warten auf die tatsächliche Belichtung.
+- Haltezeiten zählen ab Empfang durch die Kamera.

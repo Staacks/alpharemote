@@ -43,6 +43,8 @@ class SettingsStore(context: Context) {
     private val advancedControlsIntervalDuration = doublePreferencesKey("advancedControlsIntervalDuration")
     private val advancedControlsFocusBracketingEnabled = booleanPreferencesKey("advancedControlsBracketingEnabled")
     private val advancedControlsFocusBracketingAmount = doublePreferencesKey("advancedControlsBracketingAmount")
+    private val advancedControlsFocusBracketingPulseMode = booleanPreferencesKey("advancedControlsBracketingPulseMode")
+    private val advancedControlsFocusBracketingPulses = intPreferencesKey("advancedControlsBracketingPulses")
 
     private val broadcastControlKey = booleanPreferencesKey("broadcastControl")
 
@@ -203,6 +205,8 @@ class SettingsStore(context: Context) {
         var intervalDuration: Double,
         var focusBracketingEnabled: Boolean,
         var focusBracketingAmount: Double,
+        var focusBracketingPulseMode: Boolean,
+        var focusBracketingPulses: Int,
     )
 
     data class AdvancedControlsStateOptional (
@@ -213,6 +217,8 @@ class SettingsStore(context: Context) {
         var intervalDuration: Double?,
         var focusBracketingEnabled: Boolean?,
         var focusBracketingAmount: Double?,
+        var focusBracketingPulseMode: Boolean?,
+        var focusBracketingPulses: Int?,
     )
 
     suspend fun setAdvancedControlsState(state: AdvancedControlsStateOptional) {
@@ -238,6 +244,12 @@ class SettingsStore(context: Context) {
             state.focusBracketingAmount?.let {
                 data[advancedControlsFocusBracketingAmount] = it
             }
+            state.focusBracketingPulseMode?.let {
+                data[advancedControlsFocusBracketingPulseMode] = it
+            }
+            state.focusBracketingPulses?.let {
+                data[advancedControlsFocusBracketingPulses] = it
+            }
         }
     }
 
@@ -250,7 +262,9 @@ class SettingsStore(context: Context) {
                 it?.get(advancedControlsIntervalCount) ?: 50,
                 it?.get(advancedControlsIntervalDuration) ?: 3.0,
                 it?.get(advancedControlsFocusBracketingEnabled) ?: false,
-                it?.get(advancedControlsFocusBracketingAmount) ?: 2.0,
+                it?.get(advancedControlsFocusBracketingAmount) ?: 1.0,
+                it?.get(advancedControlsFocusBracketingPulseMode) ?: false,
+                it?.get(advancedControlsFocusBracketingPulses) ?: 8,
             )
         }
     }

@@ -35,7 +35,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     var intervalCount: ObservableField<Int?> = ObservableField(50)
     var intervalDuration: ObservableField<Double?> = ObservableField(3.0)
     var focusBracketingToggle: ObservableField<Boolean> = ObservableField(false)
-    var focusBracketingAmount: ObservableField<Double?> = ObservableField(2.0)
+    var focusBracketingAmount: ObservableField<Double?> = ObservableField(1.0)
+    var focusBracketingPulseMode: ObservableField<Boolean> = ObservableField(false)
+    var focusBracketingPulses: ObservableField<Int?> = ObservableField(8)
 
     fun storeAdvancedControlsState() {
         viewModelScope.launch {
@@ -47,7 +49,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     intervalCount.get(),
                     intervalDuration.get(),
                     focusBracketingToggle.get(),
-                    focusBracketingAmount.get()
+                    focusBracketingAmount.get(),
+                    focusBracketingPulseMode.get(),
+                    focusBracketingPulses.get()
                 )
             )
         }
@@ -72,6 +76,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     enum class GenericCameraUIActionType {
         GOTO_DEVICE_SETTINGS,
         HELP_REMOTE,
+        HELP_FOCUS_BRACKETING,
         START_ADVANCED_SEQUENCE
     }
 
@@ -99,10 +104,13 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 intervalDuration.set(saved.intervalDuration)
                 focusBracketingToggle.set(saved.focusBracketingEnabled)
                 focusBracketingAmount.set(saved.focusBracketingAmount)
+                focusBracketingPulseMode.set(saved.focusBracketingPulseMode)
+                focusBracketingPulses.set(saved.focusBracketingPulses)
             }
             bulbToggle.addOnPropertyChangedCallback(advancedControlsChangedCallback)
             intervalToggle.addOnPropertyChangedCallback(advancedControlsChangedCallback)
             focusBracketingToggle.addOnPropertyChangedCallback(advancedControlsChangedCallback)
+            focusBracketingPulseMode.addOnPropertyChangedCallback(advancedControlsChangedCallback)
             AlphaRemoteService.serviceState.collectLatest {
                 (it as? ServiceRunning)?.also { serviceRunning ->
                     _uiState.value = uiState.value.copy(
@@ -127,6 +135,16 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             _uiAction.emit(GenericCameraUIAction(GenericCameraUIActionType.HELP_REMOTE))
         }
+    }
+
+    fun helpFocusBracketing() {
+        viewModelScope.launch {
+            _uiAction.emit(GenericCameraUIAction(GenericCameraUIActionType.HELP_FOCUS_BRACKETING))
+        }
+    }
+
+    fun setFocusBracketingPulseMode(pulseMode: Boolean) {
+        focusBracketingPulseMode.set(pulseMode)
     }
 
     fun defaultRemoteButtonOnTouchListener(view: View, event: MotionEvent): Boolean {
