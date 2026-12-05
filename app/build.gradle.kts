@@ -14,8 +14,8 @@ android {
         applicationId = "org.staacks.alpharemote"
         minSdk = 31
         targetSdk = 37
-        versionCode = 10400 //xyyzz -> x.y and z for subversions like betas if required.
-        versionName = "1.4"
+        versionCode = 10500 //xyyzz -> x.y and z for subversions like betas if required.
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
